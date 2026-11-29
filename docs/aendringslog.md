@@ -12,6 +12,7 @@ Alle ændringer kort, nyeste øverst. Detaljerne står længere nede.
 
 | Dato | Ændring |
 |---|---|
+| 29-11 | ER-diagram over databasen i README (PR #90) |
 | 27-11 | README opdateret og oversigt i ændringsloggen (PR #89) |
 | 27-11 | Tilgængelighed (PR #87) |
 | 27-11 | Crawleren viser ikke længere databasens password (PR #86) |
@@ -51,6 +52,19 @@ Alle ændringer kort, nyeste øverst. Detaljerne står længere nede.
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-11-29 · ER-diagram over databasen (PR #90)
+
+**Hvad var galt**
+- Databasen var ikke dokumenteret ét sted. Man skulle læse SQL-migreringerne for at se tabellerne. I lektion 10 nævner Anders ER-diagrammer som den måde, man dokumenterer relationelle databaser på.
+
+**Hvad er ændret**
+- `README.md`: nyt afsnit **Database** med et ER-diagram (Mermaid), som GitHub viser som en tegning. Det viser kolonner, typer, primær- og unikke nøgler og en kort forklaring for hver kolonne. Der er også en tabel over indexene, og det er forklaret, hvorfor der ikke er nogen relation mellem `users` og `pages`.
+
+**Hvorfor**
+- Diagrammet ligger i Git som tekst, så det kan opdateres i samme PR som migreringerne og ikke bliver forældet som et billede.
 
 ---
 

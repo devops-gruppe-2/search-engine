@@ -166,6 +166,38 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.
 
 ---
 
+## 🗄️ Database
+
+PostgreSQL med to tabeller. Tabellerne laves af migreringerne i `backend/migrations/` (goose), og goose holder selv styr på, hvilke migreringer der er kørt, i tabellen `goose_db_version`.
+
+```mermaid
+erDiagram
+    users {
+        bigint id PK "Laves automatisk (identity)"
+        text username UK "Unikt brugernavn"
+        text email UK "Unik e-mail"
+        text password "bcrypt-hash, aldrig klartekst"
+        boolean must_change_password "TRUE for brugere fra sikkerhedsbruddet"
+    }
+    pages {
+        text title PK "Artiklens titel"
+        text url UK "Link til Wikipedia"
+        text language "en eller da"
+        timestamptz last_updated "Hvornår artiklen sidst blev ændret"
+        text content "Artiklen som ren tekst"
+        tsvector search_vector "Udregnes af PostgreSQL, GIN-index"
+    }
+```
+
+| Tabel | Indhold | Index |
+|---|---|---|
+| `users` | Brugere, der kan logge ind | Unikke index på `username` og `email` (fra `UNIQUE`) |
+| `pages` | Wikipedia-artikler, som crawleren har hentet, og som man kan søge i | GIN-index på `search_vector` til fuldtekstsøgning, unikt index på `url` |
+
+Der er ingen relation (fremmednøgle) mellem tabellerne. Søgning kræver ikke login, og sider hører ikke til en bestemt bruger. Søgningerne gemmes ikke i databasen, men i søge-loggen (`logs/searches.log`), så logningen ikke giver ekstra skrivninger i databasen.
+
+---
+
 ## 🔎 Søgning
 
 Søgningen bruger PostgreSQL's fuldtekstsøgning i stedet for `LIKE`:
