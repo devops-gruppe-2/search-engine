@@ -154,6 +154,7 @@ npx playwright test
 - **SQL injection:** alle SQL-kald bruger parametre (`?`).
 - **Login-krav:** sider, der kræver login, ligger i en route-gruppe med middlewaren `requireLogin` (`backend/main.go`).
 - **Trivy** stopper pull requests med kendte sårbarheder.
+- **SonarCloud** analyserer koden ved hver push og PR for fejl, sikkerhedsproblemer og teknisk gæld: https://sonarcloud.io/summary/overall?id=devops-gruppe-2_search-engine
 - **Dependabot** laver hver uge pull requests med opdateringer af Go-pakker, Docker-images, GitHub Actions og Playwright.
 - **Serveren:** firewall (`ufw`) med kun port 22, 80 og 443 åbne, og `fail2ban` mod brute force på SSH.
 

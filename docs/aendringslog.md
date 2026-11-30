@@ -8,6 +8,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 30-11 | SonarCloud og rettelser af dens fund (PR #92) |
 | 29-11 | Kortere ændringslog (PR #91) |
 | 29-11 | ER-diagram over databasen (PR #90) |
 | 27-11 | README opdateret og oversigt i ændringsloggen (PR #89) |
@@ -49,6 +50,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-11-30 · SonarCloud og rettelser af dens fund (PR #92)
+**Problem:** Opgaven *Software quality* kræver et værktøj, der vurderer vedligeholdelse og teknisk gæld. Første analyse i SonarCloud gav 26 fund: Security E, Reliability C, Maintainability A.
+**Løsning:** SonarCloud med Automatic Analysis på hver push og PR. `legacy/` er udeladt (13 fund i kode, der ikke kører). Rettet: npm og npx i CI kører ikke længere pakkernes scripts og bruger den låste Playwright-version, brugernavnet skrives ikke i loggen (log injection), og `autofocus` er fjernet fra søgefeltet. Ikke rettet: test-password'et i `compose.yml` og CI (kun lokalt og i CI), Nginx som root (kræves for port 80 og 443) og advarslen om forks i CD (kører kun på `main` efter push).
+**Hvorfor:** Fund skal vurderes kritisk og ikke rettes blindt. Det, der giver reel risiko, rettes, og resten begrundes.
+**Se det:** [SonarCloud](https://sonarcloud.io/summary/overall?id=devops-gruppe-2_search-engine) og SonarClouds kommentar på PR'en.
 
 ---
 

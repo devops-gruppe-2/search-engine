@@ -428,7 +428,9 @@ func registerUser(c *gin.Context) {
 	session.Set("must_change_password", false)
 	if err := session.Save(); err != nil {
 		// Brugeren er oprettet, så de kan stadig logge ind selv
-		log.Printf("Failed to log in new user %s: %v", username, err)
+		// Brugernavnet logges ikke: det kommer fra brugeren og kan indeholde linjeskift,
+		// der forfalsker linjer i loggen (log injection)
+		log.Printf("Failed to save the session for a new user: %v", err)
 		if wantsHTML(c) {
 			c.Redirect(http.StatusSeeOther, "/login")
 			return
