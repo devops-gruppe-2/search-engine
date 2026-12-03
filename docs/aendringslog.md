@@ -8,6 +8,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 03-12 | Mere hukommelse til Grafana (PR #94) |
 | 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
 | 30-11 | SonarCloud og rettelser af dens fund (PR #92) |
 | 29-11 | Kortere ændringslog (PR #91) |
@@ -51,6 +52,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-03 · Mere hukommelse til Grafana (PR #94)
+**Problem:** Efter deployet af PR #93 svarede `/grafana/` med 502. Grafana kørte, men brugte 75 % CPU og var stadig ikke startet efter 10 minutter. Den lå tæt på grænsen på 256 MB.
+**Løsning:** Grænsen er sat op til 512 MB. Vi testede det først på serveren med `docker update --memory 512m`, og så startede Grafana med det samme og brugte ca. 300 MB.
+**Hvorfor:** Når et program er tæt på sin hukommelsesgrænse, bruger det det meste af tiden på at rydde op i hukommelsen. Dropletten har 2 GB, og kun 23 % var i brug, så der er plads. Lokalt opdagede vi det ikke, fordi en hurtigere CPU skjulte problemet.
+**Se det:** https://whoknows-gruppe2.dk/grafana/
 
 ---
 
