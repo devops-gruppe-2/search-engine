@@ -22,7 +22,8 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
                                                                   ├─ Nginx      (port 80/443, HTTPS)
                                                                   ├─ Go-app     (port 8080, kun intern)
                                                                   ├─ PostgreSQL (ingen åbne porte)
-                                                                  └─ Prometheus (sender til Grafana Cloud)
+                                                                  ├─ Prometheus (gemmer tallene, ingen åbne porte)
+                                                                  └─ Grafana    (dashboard på /grafana/)
 ```
 
 | Del | Teknologi |
@@ -35,7 +36,7 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
 | CI/CD | GitHub Actions |
 | Server | DigitalOcean-droplet med Ubuntu |
 | Domæne og certifikat | `whoknows-gruppe2.dk` (one.com) og Let's Encrypt |
-| Monitoring | Prometheus og Grafana Cloud ([offentligt dashboard](https://dreamycaravan440.grafana.net/public-dashboards/37e50f266f314afa9bb21bf85f9115dc)) |
+| Monitoring | Prometheus og Grafana på dropletten ([offentligt dashboard](https://whoknows-gruppe2.dk/grafana/)) |
 
 ---
 
@@ -139,7 +140,7 @@ npx playwright test
 
 **CD** (`.github/workflows/cd.yml`) kører, når CI er grøn på `main`:
 1. Bygger Docker-images til appen og Nginx og lægger dem på GitHub Container Registry med commit-nummeret som tag.
-2. Forbinder til serveren med SSH og kopierer `compose.prod.yml` og Prometheus' konfiguration derover.
+2. Forbinder til serveren med SSH og kopierer `compose.prod.yml` og `monitoring/` (Prometheus og Grafana) derover.
 3. Starter de nye containere med `docker compose up -d`. PostgreSQL gemmer sine data i et Docker-volume, så de bliver bevaret, når containerne skiftes ud. Appen kører migreringerne, når den starter.
 4. Tjekker siden med Mozilla Observatory og skriver karakteren i jobbets opsummering.
 
@@ -256,9 +257,9 @@ docker compose --profile monitoring up --build
 
 `/metrics` kan ikke ses udefra. Nginx svarer `404`, og Prometheus henter tallene direkte fra appen i Docker-netværket.
 
-**På serveren** kører Prometheus i agent-mode (`monitoring/prometheus.agent.yml`). Den henter tallene fra appen og sender dem til **Grafana Cloud**, hvor dashboardet ligger. Så kører monitoring ikke på samme server som appen. API-tokenen ligger kun på serveren i `/opt/whoknows/secrets/grafana-cloud-token`.
+**På serveren** kører Prometheus og Grafana som containere på samme droplet som appen (`compose.prod.yml`). Kurset kræver, at vi selv kører monitoring og ikke bruger en managed tjeneste. Prometheus gemmer tallene i 30 dage (højst 1 GB), og begge containere har en hukommelsesgrænse på 256 MB, så de ikke tager plads fra appen. Grafana vises gennem Nginx på `/grafana/`. Alle kan se dashboardet, men kun admin kan ændre noget. Admin-password'et står kun i `/opt/whoknows/.env` (`GRAFANA_ADMIN_PASSWORD`).
 
-Dashboardet kan ses uden login: https://dreamycaravan440.grafana.net/public-dashboards/37e50f266f314afa9bb21bf85f9115dc
+Dashboardet kan ses uden login: https://whoknows-gruppe2.dk/grafana/
 
 ---
 
@@ -310,8 +311,9 @@ Alt ligger i `/opt/whoknows`:
 
 | Fil eller mappe | Hvad |
 |---|---|
-| `compose.prod.yml` | Kopieres hertil af CD og starter appen og Nginx |
-| `.env` | `SESSION_KEY` og `POSTGRES_PASSWORD` (kun læsbar for `deploy`) |
+| `compose.prod.yml` | Kopieres hertil af CD og starter appen, Nginx, PostgreSQL, Prometheus og Grafana |
+| `monitoring/` | Prometheus' konfiguration og Grafanas dashboard. Kopieres hertil af CD |
+| `.env` | `SESSION_KEY`, `POSTGRES_PASSWORD` og `GRAFANA_ADMIN_PASSWORD` (kun læsbar for `deploy`) |
 | `app.db` | Den gamle SQLite-database. Bruges kun til den første import til PostgreSQL |
 | `logs/searches.log` | Logning af søgninger |
 | `db-backups/` | Daglige backups |

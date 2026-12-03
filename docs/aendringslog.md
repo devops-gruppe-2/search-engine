@@ -8,6 +8,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
 | 30-11 | SonarCloud og rettelser af dens fund (PR #92) |
 | 29-11 | Kortere ændringslog (PR #91) |
 | 29-11 | ER-diagram over databasen (PR #90) |
@@ -50,6 +51,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-03 · Grafana og Prometheus på vores egen droplet (PR #93)
+**Problem:** Dashboardet lå i Grafana Cloud, og Prometheus på serveren sendte bare tallene derhen (agent-mode). Anders skrev på Teams, at det er et kursuskrav, at man ikke bruger managed versioner, men selv kører tingene på VM'er.
+**Løsning:** Prometheus kører nu som almindelig server på dropletten og gemmer selv tallene (30 dage, højst 1 GB). Grafana kører som container med vores dashboard og datakilde fra Git (`monitoring/grafana`) og vises gennem Nginx på https://whoknows-gruppe2.dk/grafana/. Alle kan se dashboardet uden login, men kun admin kan ændre noget. Begge containere har en hukommelsesgrænse på 256 MB. Grafana Cloud-tokenet og `prometheus.agent.yml` er fjernet. På serveren er `GRAFANA_ADMIN_PASSWORD` lagt i `.env`.
+**Hvorfor:** Vi valgte Grafana Cloud for at spare RAM på dropletten, men vi skal selv kunne drive vores monitoring ("you build it, you run it"). Ulempen ved samme droplet er, at monitoring også går ned, hvis serveren går ned.
+**Se det:** https://whoknows-gruppe2.dk/grafana/
 
 ---
 
