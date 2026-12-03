@@ -257,7 +257,7 @@ docker compose --profile monitoring up --build
 
 `/metrics` kan ikke ses udefra. Nginx svarer `404`, og Prometheus henter tallene direkte fra appen i Docker-netværket.
 
-**På serveren** kører Prometheus og Grafana som containere på samme droplet som appen (`compose.prod.yml`). Kurset kræver, at vi selv kører monitoring og ikke bruger en managed tjeneste. Prometheus gemmer tallene i 30 dage (højst 1 GB), og begge containere har en hukommelsesgrænse på 256 MB, så de ikke tager plads fra appen. Grafana vises gennem Nginx på `/grafana/`. Alle kan se dashboardet, men kun admin kan ændre noget. Admin-password'et står kun i `/opt/whoknows/.env` (`GRAFANA_ADMIN_PASSWORD`).
+**På serveren** kører Prometheus og Grafana som containere på samme droplet som appen (`compose.prod.yml`). Kurset kræver, at vi selv kører monitoring og ikke bruger en managed tjeneste. Prometheus gemmer tallene i 30 dage (højst 1 GB), og begge containere har en hukommelsesgrænse (Prometheus 256 MB, Grafana 512 MB), så de ikke tager plads fra appen. Grafana vises gennem Nginx på `/grafana/`. Alle kan se dashboardet, men kun admin kan ændre noget. Admin-password'et står kun i `/opt/whoknows/.env` (`GRAFANA_ADMIN_PASSWORD`).
 
 Dashboardet kan ses uden login: https://whoknows-gruppe2.dk/grafana/
 

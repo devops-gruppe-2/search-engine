@@ -107,7 +107,9 @@ services:
       - grafana-data:/var/lib/grafana
     expose:
       - "3000"
-    mem_limit: 256m
+    # 256 MB var for lidt: Grafana brugte næsten al CPU'en på at rydde op i hukommelsen
+    # og blev aldrig færdig med at starte. Den bruger ca. 300 MB.
+    mem_limit: 512m
     depends_on:
       - prometheus
     restart: unless-stopped
