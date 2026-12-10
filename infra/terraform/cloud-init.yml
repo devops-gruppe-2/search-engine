@@ -1,0 +1,21 @@
+#cloud-config
+# Kører én gang, første gang dropletten starter (lavet af main.tf)
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose-v2
+  - fail2ban
+  - ufw
+
+runcmd:
+  - systemctl enable --now docker
+  - systemctl enable --now fail2ban
+  # ufw som ekstra lag bag DigitalOceans firewall
+  - ufw allow OpenSSH
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - mkdir -p /opt/whoknows-monitoring

@@ -22,8 +22,13 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
                                                                   ├─ Nginx      (port 80/443, HTTPS)
                                                                   ├─ Go-app     (port 8080, kun intern)
                                                                   ├─ PostgreSQL (ingen åbne porte)
-                                                                  ├─ Prometheus (gemmer tallene, ingen åbne porte)
-                                                                  └─ Grafana    (dashboard på /grafana/)
+                                                                  └─ /metrics   (port 9100, kun privat netværk)
+                                                                        ▲
+                                                                        │ privat netværk (VPC)
+                                                 Monitoring-droplet (lavet med Terraform)
+                                                                  ├─ Prometheus (henter /metrics hvert 15. sek)
+                                                                  ├─ Grafana    (monitoring.whoknows-gruppe2.dk)
+                                                                  └─ Nginx      (HTTPS)
 ```
 
 | Del | Teknologi |
@@ -36,7 +41,8 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
 | CI/CD | GitHub Actions |
 | Server | DigitalOcean-droplet med Ubuntu |
 | Domæne og certifikat | `whoknows-gruppe2.dk` (one.com) og Let's Encrypt |
-| Monitoring | Prometheus og Grafana på dropletten ([offentligt dashboard](https://whoknows-gruppe2.dk/grafana/)) |
+| Monitoring | Prometheus og Grafana på deres egen droplet ([offentligt dashboard](https://monitoring.whoknows-gruppe2.dk/)) |
+| Infrastruktur som kode | Terraform (monitoring-dropletten og dens firewall) |
 
 ---
 
@@ -64,7 +70,8 @@ Se også [CONTRIBUTING.md](https://github.com/devops-gruppe-2/.github/blob/main/
 | `backend/cmd/crawler/` | Program, der henter Wikipedia-artikler ind i databasen, også ud fra søge-loggen |
 | `backend/cmd/searchstats/` | Program, der opsummerer søge-loggen |
 | `nginx/` | Nginx-opsætning til serveren og sikkerheds-headers |
-| `monitoring/` | Prometheus' opsætning og Grafana-dashboardet |
+| `monitoring/` | Prometheus' opsætning, Grafana-dashboardet og Nginx til monitoring-dropletten |
+| `infra/terraform/` | Monitoring-dropletten og dens firewall som kode (Terraform) |
 | `e2e/` | Browser-tests med Playwright |
 | `scripts/` | Smoke test og backup-scriptet til serveren |
 | `.github/` | CI/CD-workflows, Dependabot og PR- og issue-skabeloner |
@@ -140,7 +147,7 @@ npx playwright test
 
 **CD** (`.github/workflows/cd.yml`) kører, når CI er grøn på `main`:
 1. Bygger Docker-images til appen og Nginx og lægger dem på GitHub Container Registry med commit-nummeret som tag.
-2. Forbinder til serveren med SSH og kopierer `compose.prod.yml` og `monitoring/` (Prometheus og Grafana) derover.
+2. Forbinder til serveren med SSH og kopierer `compose.prod.yml` derover.
 3. Starter de nye containere med `docker compose up -d`. PostgreSQL gemmer sine data i et Docker-volume, så de bliver bevaret, når containerne skiftes ud. Appen kører migreringerne, når den starter.
 4. Tjekker siden med Mozilla Observatory og skriver karakteren i jobbets opsummering.
 
@@ -255,11 +262,16 @@ docker compose --profile monitoring up --build
 - Prometheus: http://localhost:9090
 - Grafana: http://localhost:3000 (admin / admin)
 
-`/metrics` kan ikke ses udefra. Nginx svarer `404`, og Prometheus henter tallene direkte fra appen i Docker-netværket.
+`/metrics` kan ikke ses udefra. Nginx svarer `404` på den offentlige side. På serveren henter Prometheus tallene over det private netværk på port 9100, og Nginx tillader kun monitoring-dropletten.
 
-**På serveren** kører Prometheus og Grafana som containere på samme droplet som appen (`compose.prod.yml`). Kurset kræver, at vi selv kører monitoring og ikke bruger en managed tjeneste. Prometheus gemmer tallene i 30 dage (højst 1 GB), og begge containere har en hukommelsesgrænse (Prometheus 256 MB, Grafana 512 MB), så de ikke tager plads fra appen. Grafana vises gennem Nginx på `/grafana/`. Alle kan se dashboardet, men kun admin kan ændre noget. Admin-password'et står kun i `/opt/whoknows/.env` (`GRAFANA_ADMIN_PASSWORD`).
+**På serveren** kører monitoring på **sin egen droplet** (`whoknows-monitoring`), ikke på samme server som appen. Hvis app-dropletten går ned, kan vi stadig se, hvad der skete. Kurset kræver også, at vi selv kører monitoring og ikke bruger en managed tjeneste.
 
-Dashboardet kan ses uden login: https://whoknows-gruppe2.dk/grafana/
+- Dropletten og dens firewall er lavet med **Terraform** (`infra/terraform/`). Den kan laves igen med `terraform apply`.
+- `compose.monitoring.yml` starter Prometheus, Grafana og Nginx med HTTPS. Prometheus gemmer tallene i 30 dage (højst 1 GB).
+- Prometheus henter `/metrics` fra app-dropletten over DigitalOceans **private netværk** (`10.110.0.2:9100`). Porten er ikke åben på den offentlige IP.
+- Alle kan se dashboardet, men kun admin kan ændre noget. Admin-password'et står kun i `.env` på monitoring-dropletten.
+
+Dashboardet kan ses uden login: https://monitoring.whoknows-gruppe2.dk/
 
 ---
 
@@ -311,9 +323,8 @@ Alt ligger i `/opt/whoknows`:
 
 | Fil eller mappe | Hvad |
 |---|---|
-| `compose.prod.yml` | Kopieres hertil af CD og starter appen, Nginx, PostgreSQL, Prometheus og Grafana |
-| `monitoring/` | Prometheus' konfiguration og Grafanas dashboard. Kopieres hertil af CD |
-| `.env` | `SESSION_KEY`, `POSTGRES_PASSWORD` og `GRAFANA_ADMIN_PASSWORD` (kun læsbar for `deploy`) |
+| `compose.prod.yml` | Kopieres hertil af CD og starter appen, Nginx og PostgreSQL |
+| `.env` | `SESSION_KEY` og `POSTGRES_PASSWORD` (kun læsbar for `deploy`) |
 | `app.db` | Den gamle SQLite-database. Bruges kun til den første import til PostgreSQL |
 | `logs/searches.log` | Logning af søgninger |
 | `db-backups/` | Daglige backups |
@@ -330,7 +341,33 @@ docker exec -it whoknows-postgres psql -U whoknows -c "\dt"
 sudo ufw status verbose
 ```
 
-**Automatiske job (cron):**
+### Monitoring-dropletten
+
+Lavet med Terraform. Fra `infra/terraform/` (API-tokenen i `DIGITALOCEAN_TOKEN`, aldrig i Git):
+
+```bash
+terraform init
+terraform plan
+terraform apply
+```
+
+På Windows kan Smart App Control blokere DigitalOcean-provideren. Kør så Terraform i Docker:
+
+```powershell
+docker run --rm -it -e DIGITALOCEAN_TOKEN -v "${PWD}:/w" -w /w hashicorp/terraform:1.14 plan
+```
+
+Repoet ligger i `/opt/whoknows-monitoring` på dropletten. Opdatér og start med:
+
+```bash
+ssh root@146.190.30.29
+cd /opt/whoknows-monitoring && git pull
+docker compose -f compose.monitoring.yml up -d
+```
+
+`.env` i samme mappe indeholder `GRAFANA_ADMIN_PASSWORD`. HTTPS-certifikatet er lavet med certbot og fornyes automatisk.
+
+**Automatiske job på app-dropletten (cron):**
 - **02:00:** Backup af databasen med `pg_dump` til `db-backups/`. Backups ældre end 14 dage slettes. Loggen ligger i `backup.log`.
 - **03:30:** certbot tjekker certifikatet og fornyer det, når der er under 30 dage tilbage.
 

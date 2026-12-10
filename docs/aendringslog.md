@@ -8,6 +8,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
 | 03-12 | Mere hukommelse til Grafana (PR #94) |
 | 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
 | 30-11 | SonarCloud og rettelser af dens fund (PR #92) |
@@ -52,6 +53,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-10 · Monitoring på sin egen droplet, lavet med Terraform (PR #97)
+**Problem:** Prometheus og Grafana kørte på samme droplet som appen. Anders' slides spørger: *"Why do we NOT run our monitoring setup on the same server?"* Hvis app-dropletten går ned, går monitoring også ned, og så kan vi ikke se, hvad der skete. Samtidig var al vores infrastruktur lavet med klik.
+**Løsning:** En ny droplet, `whoknows-monitoring` (1 GB, ams3), med en DigitalOcean-firewall (kun 22, 80 og 443), lavet med **Terraform** (`infra/terraform/`). `compose.monitoring.yml` kører Prometheus, Grafana og Nginx med HTTPS på https://monitoring.whoknows-gruppe2.dk/. Prometheus henter `/metrics` over DigitalOceans private netværk: app-dropletten åbner port 9100 kun på sin private IP, og Nginx tillader kun monitoring-dropletten. Prometheus og Grafana er fjernet fra app-dropletten og fra CD.
+**Hvorfor:** *"Monitoring systems need to be more available than the systems being monitored"* (Adrian Cockcroft). Terraform gør dropletten deklarativ og idempotent, og den ligger i Git, så den kan laves igen med `terraform apply`. På Windows blokerede Smart App Control Terraform-provideren, så Terraform køres i Docker. Data fra før flytningen er ikke med.
+**Se det:** https://monitoring.whoknows-gruppe2.dk/ og `infra/terraform/main.tf`
 
 ---
 

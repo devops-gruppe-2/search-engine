@@ -7,4 +7,4 @@ RUN apk upgrade --no-cache
 COPY nginx.prod.conf /etc/nginx/nginx.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 
-EXPOSE 80 443
+EXPOSE 80 443 9100
