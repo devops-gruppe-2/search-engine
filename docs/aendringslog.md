@@ -8,6 +8,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
 | 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
 | 03-12 | Mere hukommelse til Grafana (PR #94) |
 | 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
@@ -53,6 +54,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-10 · Kopi af database-backups på monitoring-dropletten (PR #98)
+**Problem:** Den daglige backup (`pg_dump` kl. 02:00) lå kun på app-dropletten, altså samme server som databasen. Hvis dropletten bliver slettet, hacket eller disken går i stykker, mister vi både databasen og alle backups.
+**Løsning:** Kl. 02:30 henter monitoring-dropletten backups fra app-dropletten med `rsync` over det private netværk (`scripts/pull-backups.sh`) og gemmer dem i 60 dage. Den tjekker også, at den nyeste fil ikke er i stykker (`gzip -t`). SSH-nøglen må kun læse `db-backups/` (`rrsync -ro`) og kun bruges fra monitoring-dropletten (`from="10.110.0.3"`).
+**Hvorfor:** En backup på samme server er ikke en rigtig backup. Vi bruger den anden droplet, som vi allerede har, så det koster ikke ekstra, og vi kører det selv. Monitoring-dropletten *henter* (pull) i stedet for at app-dropletten *sender* (push). Så kan en angriber på app-dropletten ikke slette kopierne. Vi har testet en gendannelse fra en kopi.
+**Se det:** `scripts/pull-backups.sh` og `ls /opt/backups/whoknows` på monitoring-dropletten
 
 ---
 

@@ -73,7 +73,7 @@ Se også [CONTRIBUTING.md](https://github.com/devops-gruppe-2/.github/blob/main/
 | `monitoring/` | Prometheus' opsætning, Grafana-dashboardet og Nginx til monitoring-dropletten |
 | `infra/terraform/` | Monitoring-dropletten og dens firewall som kode (Terraform) |
 | `e2e/` | Browser-tests med Playwright |
-| `scripts/` | Smoke test og backup-scriptet til serveren |
+| `scripts/` | Smoke test, backup-scriptet og scriptet, der kopierer backups til monitoring-dropletten |
 | `.github/` | CI/CD-workflows, Dependabot og PR- og issue-skabeloner |
 | `docs/` | Ændringsloggen |
 | `legacy/` | Den gamle Python-app, kun til sammenligning. Den kører ikke. |
@@ -369,6 +369,14 @@ docker compose -f compose.monitoring.yml up -d
 
 **Automatiske job på app-dropletten (cron):**
 - **02:00:** Backup af databasen med `pg_dump` til `db-backups/`. Backups ældre end 14 dage slettes. Loggen ligger i `backup.log`.
+
+**Kopi af backups på monitoring-dropletten:** Kl. 02:30 henter monitoring-dropletten nattens backups over det private netværk med `rsync` (`scripts/pull-backups.sh`) og gemmer dem i 60 dage i `/opt/backups/whoknows`. Så mister vi ikke data, hvis app-dropletten forsvinder. Monitoring-dropletten **henter**, og SSH-nøglen må kun læse `db-backups/`. Derfor kan en angriber på app-dropletten ikke slette kopierne. Loggen ligger i `/var/log/pull-backups.log`.
+
+Gendan fra en kopi (på app-dropletten, efter at filen er kopieret tilbage):
+
+```bash
+gunzip -c whoknows-ÅÅÅÅ-MM-DD_HHMM.sql.gz | docker exec -i whoknows-postgres psql -U whoknows whoknows
+```
 - **03:30:** certbot tjekker certifikatet og fornyer det, når der er under 30 dage tilbage.
 
 ---
