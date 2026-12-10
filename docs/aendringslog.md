@@ -69,8 +69,8 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 ## 2026-12-10 · Kopi af database-backups på monitoring-dropletten (PR #98)
 **Problem:** Den daglige backup (`pg_dump` kl. 02:00) lå kun på app-dropletten, altså samme server som databasen. Hvis dropletten bliver slettet, hacket eller disken går i stykker, mister vi både databasen og alle backups.
 **Løsning:** Kl. 02:30 henter monitoring-dropletten backups fra app-dropletten med `rsync` over det private netværk (`scripts/pull-backups.sh`) og gemmer dem i 60 dage. Den tjekker også, at den nyeste fil ikke er i stykker (`gzip -t`). SSH-nøglen må kun læse `db-backups/` (`rrsync -ro`) og kun bruges fra monitoring-dropletten (`from="10.110.0.3"`).
-**Hvorfor:** En backup på samme server er ikke en rigtig backup. Vi bruger den anden droplet, som vi allerede har, så det koster ikke ekstra, og vi kører det selv. Monitoring-dropletten *henter* (pull) i stedet for at app-dropletten *sender* (push). Så kan en angriber på app-dropletten ikke slette kopierne. Vi har testet en gendannelse fra en kopi.
-**Se det:** `scripts/pull-backups.sh` og `ls /opt/backups/whoknows` på monitoring-dropletten
+**Hvorfor:** En backup på samme server er ikke en rigtig backup. Vi bruger den anden droplet, som vi allerede har, så det koster ikke ekstra, og vi kører det selv. Monitoring-dropletten *henter* (pull) i stedet for at app-dropletten *sender* (push). Så kan en angriber på app-dropletten ikke slette kopierne. Vi har testet en gendannelse: den nyeste kopi blev læst ind i en midlertidig PostgreSQL uden fejl (5.682 brugere og 528 sider). En fil lavet i hånden som root kunne ikke læses af `deploy`, så den fik `chown deploy:deploy`.
+**Se det:** `scripts/pull-backups.sh`, `ls /opt/backups/whoknows` og `crontab -l` på monitoring-dropletten
 
 ---
 
