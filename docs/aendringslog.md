@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 11-12 | Swap på monitoring-dropletten (PR #98) |
 | 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
 | 03-12 | Mere hukommelse til Grafana (PR #94) |
 | 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
@@ -54,6 +55,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-11 · Swap på monitoring-dropletten (PR #98)
+**Problem:** Monitoring-dropletten gik i stå kort efter start. Den har 1 GB RAM og ingen swap. Grafana (op til 512 MB), Prometheus (256 MB), Nginx og Ubuntu brugte tilsammen mere, end der var. Både SSH og dashboardet holdt op med at svare, og vi måtte genstarte den fra DigitalOcean.
+**Løsning:** 2 GB swap-fil (`/swapfile`), som er slået til nu og står i `/etc/fstab`, så den også er der efter en genstart. Det står også i `infra/terraform/cloud-init.yml`, så en ny droplet får swap fra start. `lifecycle { ignore_changes = [user_data] }` gør, at Terraform ikke genskaber den droplet, der kører, bare fordi cloud-init er ændret.
+**Hvorfor:** Swap koster ikke noget. En større droplet ville koste ca. $6 mere om måneden. Swap er langsommere end RAM, men dropletten går ikke i stå, hvis der kommer en kort spidsbelastning.
+**Se det:** `free -h` på monitoring-dropletten
 
 ---
 

@@ -41,6 +41,12 @@ resource "digitalocean_droplet" "monitoring" {
   user_data = file("${path.module}/cloud-init.yml")
 
   tags = ["whoknows", "monitoring"]
+
+  # cloud-init kører kun første gang. En ændring i den skal ikke slette og
+  # genskabe den droplet, der kører (så mister vi Prometheus' data).
+  lifecycle {
+    ignore_changes = [user_data]
+  }
 }
 
 # DigitalOceans firewall ligger foran dropletten. Den virker også for porte,
