@@ -1,0 +1,19 @@
+# Prometheus på monitoring-dropletten (compose.monitoring.yml).
+# Henter appens tal over DigitalOceans private netværk fra app-dropletten.
+# Lokalt bruges monitoring/prometheus.yml i stedet.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus måler også sig selv
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Go-appen på app-dropletten. 10.110.0.2 er dens private IP (eth1).
+  # Nginx derovre sender /metrics videre til appen og tillader kun denne droplet.
+  - job_name: 'whoknows-app'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['10.110.0.2:9100']

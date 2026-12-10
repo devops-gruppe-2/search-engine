@@ -55,6 +55,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      # /metrics til Prometheus på monitoring-dropletten. Porten åbnes kun på det private
+      # netværk (VPC, eth1), ikke på den offentlige IP. Nginx tillader kun monitoring-dropletten.
+      - "10.110.0.2:9100:9100"
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
@@ -62,59 +65,5 @@ services:
       - backend
     restart: unless-stopped
 
-  # Monitoring kører på vores egen droplet (kursuskrav: ingen managed tjenester).
-  # Prometheus henter /metrics fra appen og gemmer tallene selv (monitoring/prometheus.yml).
-  # Data slettes efter 30 dage eller 1 GB, så disken ikke fyldes op.
-  prometheus:
-    image: prom/prometheus:v3.15.1
-    container_name: whoknows-prometheus
-    command:
-      - --config.file=/etc/prometheus/prometheus.yml
-      - --storage.tsdb.path=/prometheus
-      - --storage.tsdb.retention.time=30d
-      - --storage.tsdb.retention.size=1GB
-    volumes:
-      - /opt/whoknows/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus-tsdb:/prometheus
-    # Ingen åbne porte: kun Grafana kan nå Prometheus i Docker-netværket.
-    # Monitoring må ikke tage hukommelsen fra appen
-    mem_limit: 256m
-    depends_on:
-      - backend
-    restart: unless-stopped
-
-  # Grafana viser dashboardet på https://whoknows-gruppe2.dk/grafana/ (gennem Nginx).
-  # Dashboard og datakilde kommer fra Git (monitoring/grafana), ligesom lokalt.
-  # Alle kan se dashboardet uden login (Viewer). Kun admin kan ændre noget.
-  grafana:
-    image: grafana/grafana:13.2.6
-    container_name: whoknows-grafana
-    environment:
-      # Admin-password'et står i /opt/whoknows/.env og ikke i Git
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD skal være sat i .env}
-      GF_SERVER_ROOT_URL: https://whoknows-gruppe2.dk/grafana/
-      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
-      # Offentligt dashboard: gæster må kun se, ikke ændre
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      # Forsiden er vores dashboard
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/whoknows.json
-      GF_ANALYTICS_REPORTING_ENABLED: "false"
-    volumes:
-      - /opt/whoknows/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - /opt/whoknows/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - grafana-data:/var/lib/grafana
-    expose:
-      - "3000"
-    # 256 MB var for lidt: Grafana brugte næsten al CPU'en på at rydde op i hukommelsen
-    # og blev aldrig færdig med at starte. Den bruger ca. 300 MB.
-    mem_limit: 512m
-    depends_on:
-      - prometheus
-    restart: unless-stopped
-
 volumes:
-  prometheus-tsdb:
-  grafana-data:
   postgres-data:
