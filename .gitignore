@@ -2,3 +2,9 @@
 backend/app.db
 backend/cookies.txt
 backend/logs/
+
+# Terraform: state kan indeholde hemmeligheder og ligger kun lokalt
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfvars
