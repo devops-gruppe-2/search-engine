@@ -40,6 +40,7 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
 | Container | Docker og Docker Compose |
 | CI/CD | GitHub Actions |
 | Server | DigitalOcean-droplet med Ubuntu |
+| SLA | [99 % oppetid, p95 under 500 ms, SLO og SLI](docs/sla.md) |
 | Domæne og certifikat | `whoknows-gruppe2.dk` (one.com) og Let's Encrypt |
 | Monitoring | Prometheus og Grafana på deres egen droplet ([offentligt dashboard](https://monitoring.whoknows-gruppe2.dk/)) |
 | Infrastruktur som kode | Terraform (monitoring-dropletten og dens firewall) |
@@ -75,7 +76,7 @@ Se også [CONTRIBUTING.md](https://github.com/devops-gruppe-2/.github/blob/main/
 | `e2e/` | Browser-tests med Playwright |
 | `scripts/` | Smoke test, backup-scriptet og scriptet, der kopierer backups til monitoring-dropletten |
 | `.github/` | CI/CD-workflows, Dependabot og PR- og issue-skabeloner |
-| `docs/` | Ændringsloggen |
+| `docs/` | Ændringsloggen og vores [SLA](docs/sla.md) |
 | `legacy/` | Den gamle Python-app, kun til sammenligning. Den kører ikke. |
 
 ---
