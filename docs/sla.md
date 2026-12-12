@@ -13,8 +13,8 @@ Vi lover ikke mere, end vi kan holde. Systemet er nyt og kører på én server (
 **Dækket:**
 | Funktion | Hvor |
 |---|---|
-| Søgning i artikler (web og API) | `/`, `/api/search` |
-| Opret bruger, log ind og log ud | `/register`, `/login`, `/api/register`, `/api/login`, `/api/logout` |
+| Søgning i artikler (web og API) | `/`, `/search`, `/api/search` |
+| Opret bruger, log ind, log ud og skift password | `/register`, `/login`, `/api/register`, `/api/login`, `/api/logout`, `/change-password`, `/api/change-password` |
 | Vejrsiden | `/weather`, `/api/weather` |
 | Offentligt monitoring-dashboard | https://monitoring.whoknows-gruppe2.dk/ |
 
@@ -47,7 +47,7 @@ Vi lover ikke 99,9 % (ca. 44 minutter), fordi vi kun har én server. Én fejl, d
 
 | Alvor | Eksempel | Vi svarer inden | Rettet inden |
 |---|---|---|---|
-| **Kritisk** | Siden er nede, ingen kan logge ind, data er lækket | 2 timer (kl. 08–22) | 6 timer |
+| **Kritisk** | Siden er nede, ingen kan logge ind, data er lækket | 4 timer (hverdage kl. 08–22) | 1 dag |
 | **Høj** | En vigtig funktion virker ikke, fx søgning giver fejl | 1 dag | 3 dage |
 | **Lav** | Kosmetiske fejl, stavefejl, små forbedringer | 1 uge | Næste release |
 
@@ -83,6 +83,14 @@ Efter en kritisk fejl skriver vi en kort **post-mortem** (hvad skete der, hvorfo
 - Søge-loggen gemmer **ikke** brugernavn eller IP-adresse.
 - Vi deler ikke data med andre og bruger ingen tracking eller reklame-cookies.
 - Du kan få din bruger slettet ved at oprette et issue. Vi sletter inden 30 dage.
+
+**Licenser:**
+- Artiklerne kommer fra Wikipedia (CC BY-SA 4.0).
+- Vejrdata kommer fra Open-Meteo (CC BY 4.0).
+
+**Tilgængelighed:**
+- Vi har rettet de fejl, Lighthouse og WAVE fandt (labels på felter, `<main>` og fejlbeskeder, som skærmlæsere kan læse
+op). Tests i `backend/accessibility_test.go` sikrer, at de ikke kommer igen. Vi lover ikke fuld WCAG-overholdelse.
 
 **Det mangler vi (vi er ærlige om det):**
 - Der er ingen knap til selv at slette sin bruger.
