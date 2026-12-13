@@ -40,6 +40,7 @@ Alle ændringer er beskrevet i **[ændringsloggen](docs/aendringslog.md)**. For 
 | Container | Docker og Docker Compose |
 | CI/CD | GitHub Actions |
 | Server | DigitalOcean-droplet med Ubuntu |
+| SLA | [99 % oppetid, p95 under 500 ms, SLO og SLI](docs/sla.md) |
 | Domæne og certifikat | `whoknows-gruppe2.dk` (one.com) og Let's Encrypt |
 | Monitoring | Prometheus og Grafana på deres egen droplet ([offentligt dashboard](https://monitoring.whoknows-gruppe2.dk/)) |
 | Infrastruktur som kode | Terraform (monitoring-dropletten og dens firewall) |
@@ -73,9 +74,9 @@ Se også [CONTRIBUTING.md](https://github.com/devops-gruppe-2/.github/blob/main/
 | `monitoring/` | Prometheus' opsætning, Grafana-dashboardet og Nginx til monitoring-dropletten |
 | `infra/terraform/` | Monitoring-dropletten og dens firewall som kode (Terraform) |
 | `e2e/` | Browser-tests med Playwright |
-| `scripts/` | Smoke test og backup-scriptet til serveren |
+| `scripts/` | Smoke test, backup-scriptet og scriptet, der kopierer backups til monitoring-dropletten |
 | `.github/` | CI/CD-workflows, Dependabot og PR- og issue-skabeloner |
-| `docs/` | Ændringsloggen |
+| `docs/` | Ændringsloggen og vores [SLA](docs/sla.md) |
 | `legacy/` | Den gamle Python-app, kun til sammenligning. Den kører ikke. |
 
 ---
@@ -243,7 +244,7 @@ go run ./cmd/searchstats -file logs/searches.log
 
 ## 📈 Monitoring (Prometheus og Grafana)
 
-Appen tæller, hvordan brugerne bruger produktet, og viser tallene på `/metrics`. Prometheus henter dem hvert 15. sekund, og Grafana viser dem på dashboardet **"Who Knows – brugerne"**:
+Appen tæller, hvordan brugerne bruger produktet, og viser tallene på `/metrics`. Prometheus henter dem hvert 15. sekund, og Grafana viser dem på dashboardet **"Who Knows – Overview"** (på engelsk, med faste farver: grøn er godt, orange er en advarsel, rød er dårligt):
 
 | Spørgsmål | Måling |
 |---|---|
@@ -369,6 +370,14 @@ docker compose -f compose.monitoring.yml up -d
 
 **Automatiske job på app-dropletten (cron):**
 - **02:00:** Backup af databasen med `pg_dump` til `db-backups/`. Backups ældre end 14 dage slettes. Loggen ligger i `backup.log`.
+
+**Kopi af backups på monitoring-dropletten:** Kl. 02:30 henter monitoring-dropletten nattens backups over det private netværk med `rsync` (`scripts/pull-backups.sh`) og gemmer dem i 60 dage i `/opt/backups/whoknows`. Så mister vi ikke data, hvis app-dropletten forsvinder. Monitoring-dropletten **henter**, og SSH-nøglen må kun læse `db-backups/`. Derfor kan en angriber på app-dropletten ikke slette kopierne. Loggen ligger i `/var/log/pull-backups.log`.
+
+Gendan fra en kopi (på app-dropletten, efter at filen er kopieret tilbage):
+
+```bash
+gunzip -c whoknows-ÅÅÅÅ-MM-DD_HHMM.sql.gz | docker exec -i whoknows-postgres psql -U whoknows whoknows
+```
 - **03:30:** certbot tjekker certifikatet og fornyer det, når der er under 30 dage tilbage.
 
 ---

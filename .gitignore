@@ -8,3 +8,6 @@ infra/terraform/.terraform/
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/*.tfvars
+
+# Hemmeligheder (passwords) står i .env og må aldrig komme i Git
+.env

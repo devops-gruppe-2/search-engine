@@ -8,6 +8,13 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 
 | Dato | Ændring |
 |---|---|
+| 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 13-12 | SLA med mere om SLI og SLO (PR #106) |
+| 13-12 | .env i .gitignore (PR #105) |
+| 13-12 | Nyt Grafana-dashboard på engelsk (PR #104) |
+| 13-12 | Kortere SLA (PR #103) |
+| 11-12 | SLA med SLO og SLI (PR #99) |
+| 11-12 | Swap på monitoring-dropletten (PR #98) |
 | 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
 | 03-12 | Mere hukommelse til Grafana (PR #94) |
 | 03-12 | Grafana og Prometheus på vores egen droplet i stedet for Grafana Cloud (PR #93) |
@@ -53,6 +60,61 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-13 · SLA med mere om SLI og SLO (PR #106)
+**Problem:** Den korte SLA var for kort. Den forklarede ikke ordentligt SLI og SLO.
+**Løsning:** SLA'en har nu alle afsnit fra opgaven. Den forklarer SLI, SLO og fejlbudget, og hvor man kan se tallene på dashboardet.
+**Hvorfor:** Den skal være let at læse, men stadig vise, at vi forstår SLI og SLO.
+**Se det:** [docs/sla.md](sla.md)
+
+---
+
+## 2026-12-13 · .env i .gitignore (PR #105)
+**Problem:** På monitoring-serveren viste `git status` filen `.env` med Grafana-passwordet. Den var ikke skjult for Git.
+**Løsning:** `.env` står nu i `.gitignore`.
+**Hvorfor:** Så passwords aldrig kommer i Git ved et uheld.
+
+---
+
+## 2026-12-13 · Nyt Grafana-dashboard på engelsk (PR #104)
+**Problem:** Anders kunne ikke lide vores dashboard. Det var på dansk, graferne havde tilfældige farver, og det var svært at overskue.
+**Løsning:** Dashboardet er lavet om. Det er på engelsk og har seks tal øverst (oppetid, brugere, aktive i dag, søgninger, søgninger uden resultat, serverfejl). Under dem er der grafer for søgning, brugere og svartid. Hver ting har sin faste farve: grøn er godt, orange er en advarsel, og rød er dårligt. Svartiden har en rød stiplet linje ved 500 ms, som er vores SLA.
+**Hvorfor:** Så man kan se med det samme, om alt er i orden. Vi kiggede på andre gruppers dashboards for at få idéer.
+**Se det:** https://monitoring.whoknows-gruppe2.dk/
+
+---
+
+## 2026-12-13 · Kortere SLA (PR #103)
+**Problem:** SLA'en var for lang og svær at læse.
+**Løsning:** Nu er den kort. SLA, SLO og SLI står i én tabel.
+**Hvorfor:** Anders vil have et kort overblik.
+**Se det:** [docs/sla.md](sla.md)
+
+---
+
+## 2026-12-11 · SLA med SLO og SLI (PR #99)
+**Problem:** Vi havde ingen aftale om, hvad brugerne kan regne med: hvor tit siden er oppe, hvor hurtig den er, og hvor hurtigt vi retter fejl. Opgaven kræver en offentlig SLA.
+**Løsning:** `docs/sla.md` med scope, oppetid (99 %), svartid (p95 under 500 ms), responstider efter alvor, sikkerhed og GDPR. Den har også SLI'er (det vi måler) med Prometheus-forespørgsler og SLO'er (vores interne mål), som er strengere end SLA'en, plus et fejlbudget.
+**Hvorfor:** Vi lover ikke for meget, fordi systemet kører på én server. 99 % giver plads til ca. 7 timers nedetid om måneden. SLO'erne (fx 99,5 %) er strengere, så vi opdager problemer, før vi bryder løftet. Forespørgslerne er testet mod vores egen Prometheus.
+**Se det:** [docs/sla.md](sla.md)
+
+---
+
+## 2026-12-11 · Swap på monitoring-dropletten (PR #98)
+**Problem:** Monitoring-dropletten gik i stå kort efter start. Den har 1 GB RAM og ingen swap. Grafana (op til 512 MB), Prometheus (256 MB), Nginx og Ubuntu brugte tilsammen mere, end der var. Både SSH og dashboardet holdt op med at svare, og vi måtte genstarte den fra DigitalOcean.
+**Løsning:** 2 GB swap-fil (`/swapfile`), som er slået til nu og står i `/etc/fstab`, så den også er der efter en genstart. Det står også i `infra/terraform/cloud-init.yml`, så en ny droplet får swap fra start. `lifecycle { ignore_changes = [user_data] }` gør, at Terraform ikke genskaber den droplet, der kører, bare fordi cloud-init er ændret.
+**Hvorfor:** Swap koster ikke noget. En større droplet ville koste ca. $6 mere om måneden. Swap er langsommere end RAM, men dropletten går ikke i stå, hvis der kommer en kort spidsbelastning.
+**Se det:** `free -h` på monitoring-dropletten
+
+---
+
+## 2026-12-10 · Kopi af database-backups på monitoring-dropletten (PR #98)
+**Problem:** Den daglige backup (`pg_dump` kl. 02:00) lå kun på app-dropletten, altså samme server som databasen. Hvis dropletten bliver slettet, hacket eller disken går i stykker, mister vi både databasen og alle backups.
+**Løsning:** Kl. 02:30 henter monitoring-dropletten backups fra app-dropletten med `rsync` over det private netværk (`scripts/pull-backups.sh`) og gemmer dem i 60 dage. Den tjekker også, at den nyeste fil ikke er i stykker (`gzip -t`). SSH-nøglen må kun læse `db-backups/` (`rrsync -ro`) og kun bruges fra monitoring-dropletten (`from="10.110.0.3"`).
+**Hvorfor:** En backup på samme server er ikke en rigtig backup. Vi bruger den anden droplet, som vi allerede har, så det koster ikke ekstra, og vi kører det selv. Monitoring-dropletten *henter* (pull) i stedet for at app-dropletten *sender* (push). Så kan en angriber på app-dropletten ikke slette kopierne. Vi har testet en gendannelse: den nyeste kopi blev læst ind i en midlertidig PostgreSQL uden fejl (5.682 brugere og 528 sider). En fil lavet i hånden som root kunne ikke læses af `deploy`, så den fik `chown deploy:deploy`.
+**Se det:** `scripts/pull-backups.sh`, `ls /opt/backups/whoknows` og `crontab -l` på monitoring-dropletten
 
 ---
 

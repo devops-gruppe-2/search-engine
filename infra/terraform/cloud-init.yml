@@ -11,6 +11,12 @@ packages:
   - ufw
 
 runcmd:
+  # 2 GB swap: med kun 1 GB RAM gik dropletten i stå, da Grafana startede
+  - fallocate -l 2G /swapfile
+  - chmod 600 /swapfile
+  - mkswap /swapfile
+  - swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
   - systemctl enable --now docker
   - systemctl enable --now fail2ban
   # ufw som ekstra lag bag DigitalOceans firewall
