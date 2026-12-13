@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 13-12 | SLA med mere om SLI og SLO (PR #106) |
 | 13-12 | .env i .gitignore (PR #105) |
 | 13-12 | Nyt Grafana-dashboard på engelsk (PR #104) |
 | 13-12 | Kortere SLA (PR #103) |
@@ -59,6 +60,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-13 · SLA med mere om SLI og SLO (PR #106)
+**Problem:** Den korte SLA var for kort. Den forklarede ikke ordentligt SLI og SLO.
+**Løsning:** SLA'en har nu alle afsnit fra opgaven. Den forklarer SLI, SLO og fejlbudget, og hvor man kan se tallene på dashboardet.
+**Hvorfor:** Den skal være let at læse, men stadig vise, at vi forstår SLI og SLO.
+**Se det:** [docs/sla.md](sla.md)
 
 ---
 
