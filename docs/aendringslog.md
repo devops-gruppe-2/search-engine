@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 13-12 | .env i .gitignore (PR #105) |
 | 13-12 | Nyt Grafana-dashboard på engelsk (PR #104) |
 | 13-12 | Kortere SLA (PR #103) |
 | 11-12 | SLA med SLO og SLI (PR #99) |
@@ -58,6 +59,13 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-13 · .env i .gitignore (PR #105)
+**Problem:** På monitoring-serveren viste `git status` filen `.env` med Grafana-passwordet. Den var ikke skjult for Git.
+**Løsning:** `.env` står nu i `.gitignore`.
+**Hvorfor:** Så passwords aldrig kommer i Git ved et uheld.
 
 ---
 
