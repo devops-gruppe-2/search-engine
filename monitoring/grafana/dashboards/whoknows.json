@@ -1,22 +1,42 @@
 {
   "uid": "whoknows",
-  "title": "Who Knows – brugerne",
+  "title": "Who Knows – Overview",
   "tags": [
     "whoknows"
   ],
+  "description": "How Who Knows is used and how well it works.",
   "timezone": "browser",
   "schemaVersion": 39,
+  "editable": true,
   "time": {
     "from": "now-24h",
     "to": "now"
   },
   "refresh": "30s",
-  "editable": true,
+  "graphTooltip": 1,
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Data source",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 2,
+        "refresh": 1,
+        "options": [],
+        "regex": ""
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
   "panels": [
     {
       "id": 1,
       "type": "row",
-      "title": "Brugerne",
+      "title": "Overview (last 24 hours)",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -29,8 +49,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Brugere i alt",
-      "description": "Hvor mange brugere har vi? Vokser tallet?",
+      "title": "Uptime",
+      "description": "Share of the last 24 hours where Prometheus could reach the app. SLA: 99 %.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -38,7 +58,75 @@
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 6,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "avg_over_time(up{job=\"whoknows-app\"}[24h])",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.995
+              }
+            ]
+          },
+          "decimals": 2,
+          "noValue": "–"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Users",
+      "description": "Registered users in the database.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
         "h": 5
       },
       "targets": [
@@ -54,6 +142,10 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -63,9 +155,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "thresholds"
-          }
+          "noValue": "–"
         },
         "overrides": []
       },
@@ -77,24 +167,25 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "type": "stat",
-      "title": "Aktive brugere i dag",
-      "description": "Hvor mange forskellige brugere har brugt siden logget ind i dag (UTC)?",
+      "title": "Active today",
+      "description": "Different logged-in users who used the site today (UTC).",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 6,
+        "x": 8,
         "y": 1,
-        "w": 6,
+        "w": 4,
         "h": 5
       },
       "targets": [
@@ -110,6 +201,10 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -119,9 +214,7 @@
               }
             ]
           },
-          "color": {
-            "mode": "thresholds"
-          }
+          "noValue": "–"
         },
         "overrides": []
       },
@@ -133,16 +226,17 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "type": "stat",
-      "title": "Søgninger (24 t)",
-      "description": "Hvor meget bliver søgemaskinen brugt?",
+      "title": "Searches",
+      "description": "Searches in the last 24 hours.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -150,7 +244,7 @@
       "gridPos": {
         "x": 12,
         "y": 1,
-        "w": 6,
+        "w": 4,
         "h": 5
       },
       "targets": [
@@ -166,7 +260,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -176,9 +273,8 @@
               }
             ]
           },
-          "color": {
-            "mode": "thresholds"
-          }
+          "decimals": 0,
+          "noValue": "–"
         },
         "overrides": []
       },
@@ -190,24 +286,25 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
-      "id": 5,
+      "id": 6,
       "type": "stat",
-      "title": "Søgninger uden resultat (24 t)",
-      "description": "Hvor stor en del af søgningerne finder ingenting? Det skal ned.",
+      "title": "No results",
+      "description": "Share of searches that found nothing. High means users look for pages we do not have.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 18,
+        "x": 16,
         "y": 1,
-        "w": 6,
+        "w": 4,
         "h": 5
       },
       "targets": [
@@ -217,13 +314,16 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "100 * sum(increase(whoknows_searches_total{results=\"none\"}[24h])) / sum(increase(whoknows_searches_total[24h]))",
+          "expr": "(sum(increase(whoknows_searches_total{results=\"none\"}[24h])) or vector(0)) / sum(increase(whoknows_searches_total[24h]))",
           "legendFormat": ""
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -233,15 +333,16 @@
               },
               {
                 "color": "orange",
-                "value": 10
+                "value": 0.2
               },
               {
                 "color": "red",
-                "value": 25
+                "value": 0.4
               }
             ]
           },
-          "decimals": 0
+          "decimals": 1,
+          "noValue": "–"
         },
         "overrides": []
       },
@@ -253,15 +354,80 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
-      "id": 6,
+      "id": 7,
+      "type": "stat",
+      "title": "Server errors",
+      "description": "Requests (5xx) that failed because of an error on our side.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "(sum(increase(whoknows_http_responses_total{status=~\"5..\"}[24h])) or vector(0))",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "–"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 8,
       "type": "row",
-      "title": "Finder brugerne det, de søger efter?",
+      "title": "Search",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -272,10 +438,10 @@
       "panels": []
     },
     {
-      "id": 7,
+      "id": 9,
       "type": "timeseries",
-      "title": "Søgninger pr. time",
-      "description": "Søgninger der fandt noget (found) og søgninger uden resultat (none).",
+      "title": "Searches per hour",
+      "description": "Searches in the last hour: found results (green) and found nothing (orange).",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -300,14 +466,67 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 35,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No data yet"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "found"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Found results"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "none"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "No results"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -316,15 +535,16 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
-      "id": 8,
+      "id": 10,
       "type": "timeseries",
-      "title": "Andel uden resultat over tid",
-      "description": "Falder andelen, når vi forbedrer søgningen eller crawler mere?",
+      "title": "Searches with no results",
+      "description": "Share of searches that found nothing, per hour.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -342,19 +562,35 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "100 * sum(increase(whoknows_searches_total{results=\"none\"}[1h])) / sum(increase(whoknows_searches_total[1h]))",
-          "legendFormat": "uden resultat"
+          "expr": "(sum(increase(whoknows_searches_total{results=\"none\"}[1h])) or vector(0)) / sum(increase(whoknows_searches_total[1h]))",
+          "legendFormat": "No results"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "percentunit",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "noValue": "No data yet",
+          "max": 1
         },
         "overrides": []
       },
@@ -365,14 +601,15 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
-      "id": 9,
+      "id": 11,
       "type": "row",
-      "title": "Kan brugerne komme ind?",
+      "title": "Users",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -383,10 +620,10 @@
       "panels": []
     },
     {
-      "id": 10,
+      "id": 12,
       "type": "timeseries",
-      "title": "Logins pr. time",
-      "description": "Lykkes det for brugerne at logge ind, eller fejler det (forkert password, manglende felter)?",
+      "title": "Logins per hour",
+      "description": "Login attempts in the last hour, by result.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -411,14 +648,124 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 35,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No data yet"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Success"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Wrong password"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "missing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Empty fields"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "must_change_password"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Must change password"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Server error"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -427,15 +774,16 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
-      "id": 11,
+      "id": 13,
       "type": "timeseries",
-      "title": "Registreringer pr. time",
-      "description": "Opretter folk sig, og hvor mange bliver afvist (invalid) eller fejler hos os (error)?",
+      "title": "Registrations per hour",
+      "description": "Sign-ups in the last hour, by result.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -460,14 +808,86 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 35,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No data yet"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Success"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "invalid"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Invalid input"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Server error"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -476,14 +896,15 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
-      "id": 12,
+      "id": 14,
       "type": "row",
-      "title": "Hvor længe venter brugerne?",
+      "title": "Performance",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -494,10 +915,10 @@
       "panels": []
     },
     {
-      "id": 13,
+      "id": 15,
       "type": "timeseries",
-      "title": "Svartid pr. side (95 %)",
-      "description": "95 % af brugerne får svar hurtigere end dette, pr. side.",
+      "title": "Response time (95th percentile)",
+      "description": "95 % of requests were faster than this. Red dashed line: SLA limit (500 ms).",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -515,19 +936,47 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(whoknows_request_duration_milliseconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(whoknows_request_duration_milliseconds_bucket{route!~\"/metrics|/static.*|not_found\"}[5m])))",
           "legendFormat": "{{route}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "ms",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            },
+            "axisSoftMax": 600.0
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 500
+              }
+            ]
+          },
+          "noValue": "No data yet"
         },
         "overrides": []
       },
@@ -538,15 +987,16 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
-      "id": 14,
+      "id": 16,
       "type": "timeseries",
-      "title": "Fejl hos os (5xx) pr. time",
-      "description": "Svar med status 500-599. Brugeren ser en fejlside.",
+      "title": "Server errors (5xx) per hour",
+      "description": "Server errors in the last hour. Should stay at 0.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -564,19 +1014,34 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum by (route) (increase(whoknows_http_responses_total{status=~\"5..\"}[1h]))",
-          "legendFormat": "{{route}}"
+          "expr": "sum(increase(whoknows_http_responses_total{status=~\"5..\"}[1h])) or vector(0)",
+          "legendFormat": "Server errors"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
-            "drawStyle": "line",
+            "drawStyle": "bars",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never"
-          }
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "noValue": "No data yet"
         },
         "overrides": []
       },
@@ -587,27 +1052,10 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     }
-  ],
-  "templating": {
-    "list": [
-      {
-        "name": "datasource",
-        "label": "Datakilde",
-        "type": "datasource",
-        "query": "prometheus",
-        "current": {},
-        "hide": 0,
-        "refresh": 1,
-        "options": [],
-        "regex": ""
-      }
-    ]
-  },
-  "annotations": {
-    "list": []
-  }
+  ]
 }
