@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 13-12 | Kortere SLA (PR #103) |
 | 11-12 | SLA med SLO og SLI (PR #99) |
 | 11-12 | Swap på monitoring-dropletten (PR #98) |
 | 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
@@ -56,6 +57,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-13 · Kortere SLA (PR #103)
+**Problem:** SLA'en var for lang og svær at læse.
+**Løsning:** Nu er den kort. SLA, SLO og SLI står i én tabel.
+**Hvorfor:** Anders vil have et kort overblik.
+**Se det:** [docs/sla.md](sla.md)
 
 ---
 
