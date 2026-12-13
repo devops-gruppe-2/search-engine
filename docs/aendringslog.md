@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 11-12 | SLA med SLO og SLI (PR #99) |
 | 11-12 | Swap på monitoring-dropletten (PR #98) |
 | 10-12 | Monitoring på sin egen droplet, lavet med Terraform (PR #97) |
 | 03-12 | Mere hukommelse til Grafana (PR #94) |
@@ -55,6 +56,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-11 · SLA med SLO og SLI (PR #99)
+**Problem:** Vi havde ingen aftale om, hvad brugerne kan regne med: hvor tit siden er oppe, hvor hurtig den er, og hvor hurtigt vi retter fejl. Opgaven kræver en offentlig SLA.
+**Løsning:** `docs/sla.md` med scope, oppetid (99 %), svartid (p95 under 500 ms), responstider efter alvor, sikkerhed og GDPR. Den har også SLI'er (det vi måler) med Prometheus-forespørgsler og SLO'er (vores interne mål), som er strengere end SLA'en, plus et fejlbudget.
+**Hvorfor:** Vi lover ikke for meget, fordi systemet kører på én server. 99 % giver plads til ca. 7 timers nedetid om måneden. SLO'erne (fx 99,5 %) er strengere, så vi opdager problemer, før vi bryder løftet. Forespørgslerne er testet mod vores egen Prometheus.
+**Se det:** [docs/sla.md](sla.md)
 
 ---
 
