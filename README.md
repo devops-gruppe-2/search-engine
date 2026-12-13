@@ -244,7 +244,7 @@ go run ./cmd/searchstats -file logs/searches.log
 
 ## 📈 Monitoring (Prometheus og Grafana)
 
-Appen tæller, hvordan brugerne bruger produktet, og viser tallene på `/metrics`. Prometheus henter dem hvert 15. sekund, og Grafana viser dem på dashboardet **"Who Knows – brugerne"**:
+Appen tæller, hvordan brugerne bruger produktet, og viser tallene på `/metrics`. Prometheus henter dem hvert 15. sekund, og Grafana viser dem på dashboardet **"Who Knows – Overview"** (på engelsk, med faste farver: grøn er godt, orange er en advarsel, rød er dårligt):
 
 | Spørgsmål | Måling |
 |---|---|

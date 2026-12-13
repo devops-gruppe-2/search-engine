@@ -9,6 +9,7 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 13-12 | Nyt Grafana-dashboard på engelsk (PR #104) |
 | 13-12 | Kortere SLA (PR #103) |
 | 11-12 | SLA med SLO og SLI (PR #99) |
 | 11-12 | Swap på monitoring-dropletten (PR #98) |
@@ -57,6 +58,14 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-13 · Nyt Grafana-dashboard på engelsk (PR #104)
+**Problem:** Anders kunne ikke lide vores dashboard. Det var på dansk, graferne havde tilfældige farver, og det var svært at overskue.
+**Løsning:** Dashboardet er lavet om. Det er på engelsk og har seks tal øverst (oppetid, brugere, aktive i dag, søgninger, søgninger uden resultat, serverfejl). Under dem er der grafer for søgning, brugere og svartid. Hver ting har sin faste farve: grøn er godt, orange er en advarsel, og rød er dårligt. Svartiden har en rød stiplet linje ved 500 ms, som er vores SLA.
+**Hvorfor:** Så man kan se med det samme, om alt er i orden. Vi kiggede på andre gruppers dashboards for at få idéer.
+**Se det:** https://monitoring.whoknows-gruppe2.dk/
 
 ---
 
