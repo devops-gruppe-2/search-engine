@@ -740,14 +740,15 @@ func logoutUser(c *gin.Context) {
 
 	username := session.Get("username")
 
+	// OpenAPI-spec'en har kun 200 for logout. Er man allerede logget ud, er det også et OK svar.
 	if username == nil {
 		if wantsHTML(c) {
 			c.Redirect(http.StatusSeeOther, "/")
 			return
 		}
-		c.JSON(http.StatusUnauthorized, AuthResponse{
-			StatusCode: http.StatusUnauthorized,
-			Message:    "You are not logged in",
+		c.JSON(http.StatusOK, AuthResponse{
+			StatusCode: http.StatusOK,
+			Message:    "You are already logged out",
 		})
 		return
 	}
