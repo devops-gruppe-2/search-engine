@@ -28,7 +28,7 @@ COPY --from=builder /app/templates ./templates
 # Appen kører som en almindelig bruger og ikke som root. Bryder nogen ind i appen,
 # kan de ikke gøre så meget i containeren. UID 10001 ejer også logs/ på serveren.
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin whoknows     && mkdir -p /app/logs && chown whoknows:whoknows /app/logs
-USER whoknows
+USER 10001
 
 EXPOSE 8080
 
