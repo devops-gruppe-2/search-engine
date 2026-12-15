@@ -25,6 +25,11 @@ COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=builder /app/static ./static
 COPY --from=builder /app/templates ./templates
 
+# Appen kører som en almindelig bruger og ikke som root. Bryder nogen ind i appen,
+# kan de ikke gøre så meget i containeren. UID 10001 ejer også logs/ på serveren.
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin whoknows     && mkdir -p /app/logs && chown whoknows:whoknows /app/logs
+USER whoknows
+
 EXPOSE 8080
 
 CMD ["./backend"]

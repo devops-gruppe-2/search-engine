@@ -9,6 +9,8 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | Dato | Ændring |
 |---|---|
 | 10-12 | Kopi af database-backups på monitoring-dropletten (PR #98) |
+| 15-12 | Rettelser efter tjek af alle opgaver (PR #107) |
+| 13-12 | Release v1.0.0, oprydning og genstart af app-serveren (ingen kodeændring) |
 | 13-12 | SLA med mere om SLI og SLO (PR #106) |
 | 13-12 | .env i .gitignore (PR #105) |
 | 13-12 | Nyt Grafana-dashboard på engelsk (PR #104) |
@@ -60,6 +62,40 @@ Alle ændringer i projektet, nyeste øverst: hvad problemet var, hvad vi gjorde,
 | 29-10 | Brugere slettes ikke længere ved deploy (PR #35) |
 | 29-10 | Frontend følger kravene til id'er og legacy-layout (PR #34) |
 | 29-10 | Deployment flyttet fra Azure til DigitalOcean (PR #33) |
+
+---
+
+## 2026-12-15 · Rettelser efter tjek af alle opgaver (PR #107)
+Vi gik alle Anders' opgaver igennem før eksamen og fandt fire ting.
+
+**1. Det gamle Grafana-link gav 404**
+**Problem:** I Anders' `repositories.py` står vores monitoring-link stadig som `whoknows-gruppe2.dk/grafana/`. Det virker ikke, fordi Grafana er flyttet til sin egen droplet.
+**Løsning:** Nginx sender `/grafana/` videre til https://monitoring.whoknows-gruppe2.dk/.
+**Hvorfor:** Så linket virker, uanset om Anders har merget vores nye link.
+
+**2. Ingen licens**
+**Problem:** Repoet er offentligt, men der stod ikke, hvad andre må bruge koden til.
+**Løsning:** Ny fil `LICENSE` med MIT, den samme som den gamle app havde.
+**Hvorfor:** Uden licens må andre faktisk ikke bruge koden.
+
+**3. Appen kørte som root i containeren**
+**Problem:** SonarCloud fandt, at backenden kørte som root. Det var den eneste sårbarhed, den havde.
+**Løsning:** `backend/Dockerfile` laver en bruger `whoknows` (UID 10001), og appen kører som den. På serveren ejer den bruger nu mappen med søge-loggen (`chown -R 10001:10001 /opt/whoknows/logs`).
+**Hvorfor:** Bryder nogen ind i appen, har de ikke root-rettigheder i containeren.
+
+**4. Logout gav 401**
+**Problem:** Hvis man kaldte `/api/logout` uden at være logget ind, fik man 401. OpenAPI-spec'en siger kun 200.
+**Løsning:** Nu svarer den 200 med "You are already logged out". Testen er rettet.
+**Hvorfor:** Vi skal følge spec'en, og det er ikke en fejl at logge ud to gange.
+
+---
+
+## 2026-12-13 · Release v1.0.0, oprydning og genstart (ingen kodeændring)
+- **Release v1.0.0** med alt siden v0.2.0, fordi opgaven "Software Maintenance" beder om en endelig version.
+- **Discussion #78 og #88 lukket**, fordi beslutningerne er taget.
+- **Gamle branches slettet** (7 stk.). Alle hørte til PR'er, der var merget.
+- **App-serveren genstartet**, fordi den skrev "System restart required" efter sikkerhedsopdateringer. Den var oppe igen efter ca. 38 sekunder.
+- **Dependabot-PR'er merget** (#95, #100, #101, #102): ny Nginx, Playwright, setup-node og Go-pakker.
 
 ---
 

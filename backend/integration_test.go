@@ -346,8 +346,8 @@ func TestBrowserLoginShowsLogoutLinkUntilLogout(t *testing.T) {
 		t.Fatal("front page should show the login link after logout")
 	}
 
-	// Når man er logget ud, er der ingen session at logge ud af
-	expectStatus(t, app.get("/api/logout"), http.StatusUnauthorized)
+	// Logout igen er også 200, fordi OpenAPI-spec'en kun har 200 for logout
+	expectStatus(t, app.get("/api/logout"), http.StatusOK)
 }
 
 //==============================================================================================================================================================================
